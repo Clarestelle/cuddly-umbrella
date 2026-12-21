@@ -7,3 +7,4 @@ Clash Meta 安卓版改造：內嵌 proxypool 抓取核心，App 自己抓節點
 - 節點測速去重，只留可用節點
 - 詳見 docs/PLAN.md
 
+
