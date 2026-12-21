@@ -34,6 +34,7 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > cmfa/release.keystore
           fi
           printf 'keystore.path=release.keystore\nkeystore.password=%s\nkey.alias=%s\nkey.password=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > cmfa/signing.properties
+          keytool -list -keystore cmfa/release.keystore -storepass "$KEYSTORE_PASSWORD" 2>&1 | head -20 || echo KEYTOOL-FAILED
       - name: 建置 release APK
         working-directory: cmfa
         env:
