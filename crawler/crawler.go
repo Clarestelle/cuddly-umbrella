@@ -147,7 +147,7 @@ func (c *Crawler) SearchFromEngines(ctx context.Context) []Node {
 		}
 		nodes := c.extract(text, eng.Name)
 		// 深層：跟進結果連結抓頁面內節點
-		for _, link := range extractLinks(text, 8) {
+		for _, link := range extractLinks(text, 30) {
 			if ctx.Err() != nil {
 				break
 			}
