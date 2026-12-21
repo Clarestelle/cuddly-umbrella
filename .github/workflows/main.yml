@@ -1,0 +1,49 @@
+name: Build Clash Crawler Debug APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: 拉取 ClashMetaForAndroid 並套用抓取核心
+        run: |
+          git clone --depth 1 https://github.com/MetaCubeX/ClashMetaForAndroid cmfa
+          cd cmfa && git submodule update --init --recursive || true
+          cd ..
+          bash clash-overlay/apply.sh cmfa
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+      - name: 解碼簽名 keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > cmfa/release.keystore
+          fi
+      - name: 建置 debug APK
+        working-directory: cmfa
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew app:assembleMeta-AlphaDebug --stacktrace
+      - name: 改名 APK（每次不同名+自動版本號）
+        run: |
+          APK=$(find cmfa/app/build/outputs -name '*.apk' | head -1)
+          NAME="cuddly-umbrella-1.0.${{ github.run_number }}-debug-$(date +%Y%m%d-%H%M).apk"
+          cp "$APK" "$NAME"
+          echo "APK_NAME=$NAME" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_NAME }}
