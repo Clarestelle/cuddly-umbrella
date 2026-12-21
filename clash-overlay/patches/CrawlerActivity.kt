@@ -40,19 +40,21 @@ class CrawlerActivity : AppCompatActivity() {
                     val yaml = withContext(Dispatchers.IO) {
                         Bridge.nativeCrawlNodes(600)
                     }
-                    if (yaml.isEmpty()) {
-                        status.text = "這次沒抓到可用節點，稍後再試 🌸"
+                    val count = yaml.substringBefore("\n").toIntOrNull() ?: 0
+                    val body = yaml.substringAfter("\n", "")
+                    if (count == 0 || body.isEmpty()) {
+                        status.text = "抓取結果 0 個節點（回傳：${yaml.take(80)}）"
                     } else {
                         // 註冊成 Clash Profile 並啟用
                         withProfile {
                             val uuid = create(Profile.Type.File, "自動抓取節點")
                             val config = File(filesDir, "pending/$uuid/config.yaml")
                             config.parentFile?.mkdirs()
-                            config.writeText(yaml)
+                            config.writeText(body)
                             commit(uuid)
                             queryByUUID(uuid)?.let { setActive(it) }
                         }
-                        status.text = "抓取完成 ✅ 已建立並啟用 Profile「自動抓取節點」"
+                        status.text = "抓取完成 ✅ $count 個節點，已建立並啟用 Profile"
                     }
                 } catch (e: Exception) {
                     status.text = "出錯了：${e.message}"

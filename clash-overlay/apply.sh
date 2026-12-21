@@ -19,16 +19,16 @@ main_go = cmfa/"core/src/main/golang/native/main.go"
 text = main_go.read_text()
 if "crawlNodes" not in text:
     text = text.replace('"runtime/debug"',
-        '"runtime/debug"\n\t"time"\n\n\t"cfa/native/crawlerbridge"', 1)
+        '"runtime/debug"\n\t"fmt"\n\t"time"\n\n\t"cfa/native/crawlerbridge"', 1)
     text += '''
 //export crawlNodes
 func crawlNodes(timeoutSeconds C.int) C.c_string {
 	yaml, alive, err := crawlerbridge.CrawlNodes(
 		time.Duration(timeoutSeconds) * time.Second)
-	if err != nil || alive == 0 {
-		return C.CString("")
+	if err != nil {
+		return C.CString("ERR:" + err.Error())
 	}
-	return C.CString(yaml)
+	return C.CString(fmt.Sprintf("%d\n%s", alive, yaml))
 }
 '''
     main_go.write_text(text)
