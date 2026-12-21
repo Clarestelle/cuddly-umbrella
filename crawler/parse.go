@@ -57,7 +57,7 @@ func ParseNode(link string) (*Proxy, error) {
 		strings.HasPrefix(link, "hy2://"):
 		return parseURLStyle(link)
 	}
-	return nil, fmt.Errorf("不支援的協議: %s", link[:min(12, len(link))])
+	return nil, fmt.Errorf("不支援的協議: %s", link)
 }
 
 func parseVMess(link string) (*Proxy, error) {
