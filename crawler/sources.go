@@ -32,7 +32,7 @@ func (c *Crawler) FetchSourceList(ctx context.Context, url string) *SourceList {
 			return &sl
 		}
 	}
-	return &SourceList{Version: 0, Keywords: Keywords}
+	return &SourceList{Version: 0, Keywords: Keywords, TelegramChannels: []string{"v2rayfree"}}
 }
 
 var tgChannelRe = regexp.MustCompile(`t\.me/(?:s/)?([A-Za-z0-9_]{5,32})`)
@@ -72,5 +72,9 @@ func (c *Crawler) RunPipeline(ctx context.Context) (yaml string, alive int, err 
 		}
 	}
 	aliveProxies := SpeedTest(proxies, 32)
+	if len(aliveProxies) == 0 && len(proxies) > 0 {
+		// 測速全滅時保留節點（可能是測速環境問題），讓 Clash 自己 url-test 篩
+		aliveProxies = proxies
+	}
 	return ToClashYAML(aliveProxies), len(aliveProxies), nil
 }
