@@ -147,12 +147,26 @@ func (c *Crawler) SearchFromEngines(ctx context.Context) []Node {
 		}
 		nodes := c.extract(text, eng.Name)
 		// 深層：跟進結果連結抓頁面內節點
-		for _, link := range extractLinks(text, 30) {
+		links := extractLinks(text, 300)
+		var mu sync.Mutex
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, 16)
+		for _, link := range links {
 			if ctx.Err() != nil {
 				break
 			}
-			nodes = append(nodes, c.DeepFetch(ctx, link, eng.Name)...)
+			wg.Add(1)
+			go func(link string) {
+				defer wg.Done()
+				sem <- struct{}{}
+				defer func() { <-sem }()
+				got := c.DeepFetch(ctx, link, eng.Name)
+				mu.Lock()
+				nodes = append(nodes, got...)
+				mu.Unlock()
+			}(link)
 		}
+		wg.Wait()
 		c.record(eng.Name, true, len(nodes))
 		all = append(all, nodes...)
 		select {

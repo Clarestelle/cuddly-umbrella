@@ -34,11 +34,11 @@ class CrawlerActivity : AppCompatActivity() {
         button.setOnClickListener {
             button.isEnabled = false
             progress.visibility = ProgressBar.VISIBLE
-            status.text = "抓取中…TG 頻道 + 搜尋引擎輪換 + 測速，約 1-2 分鐘"
+            status.text = "抓取中…TG 頻道 + 搜尋引擎輪換 + 測速，深層抓取約 3-8 分鐘"
             lifecycleScope.launch {
                 try {
                     val yaml = withContext(Dispatchers.IO) {
-                        Bridge.nativeCrawlNodes(120)
+                        Bridge.nativeCrawlNodes(600)
                     }
                     if (yaml.isEmpty()) {
                         status.text = "這次沒抓到可用節點，稍後再試 🌸"
