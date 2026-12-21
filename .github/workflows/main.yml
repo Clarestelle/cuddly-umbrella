@@ -44,7 +44,7 @@ jobs:
         run: ./gradlew app:assembleAlphaRelease
       - name: 改名 APK（每次不同名+自動版本號）
         run: |
-          APK=$(find cmfa/app/build/outputs -name '*.apk' | head -1)
+          APK=$(find cmfa/app/build/outputs -name '*arm64*.apk' | head -1); [ -z "$APK" ] && APK=$(find cmfa/app/build/outputs -name '*.apk' | head -1)
           NAME="cuddly-umbrella-1.0.${{ github.run_number }}-release-$(date +%Y%m%d-%H%M).apk"
           cp "$APK" "$NAME"
           echo "APK_NAME=$NAME" >> $GITHUB_ENV
