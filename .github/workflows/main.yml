@@ -1,54 +1,56 @@
-name: Build Clash Crawler Debug APK
+name: Build Umbrella App
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: 拉取 ClashMetaForAndroid 並套用抓取核心
-        run: |
-          git clone --depth 1 https://github.com/MetaCubeX/ClashMetaForAndroid cmfa
-          cd cmfa && git submodule update --init --recursive || true
-          cd ..
-          bash clash-overlay/apply.sh cmfa
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: actions/setup-go@v5
-        with:
-          go-version: 'stable'
-      - name: 解碼簽名 keystore
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PATH: ../release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Rename APK
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > cmfa/release.keystore
+          DATE=$(date +%Y%m%d)
+          NEW_NAME="cuddly-umbrella-1.0.${{ github.run_number }}-release-${DATE}.apk"
+          APK=$(find app/build/outputs -type f -name "*arm64*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            APK=$(find app/build/outputs -type f -name "*.apk" | head -n 1)
           fi
-          printf 'keystore.path=release.keystore\nkeystore.password=%s\nkey.alias=%s\nkey.password=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > cmfa/signing.properties
-          keytool -list -keystore cmfa/release.keystore -storepass "$KEYSTORE_PASSWORD" 2>&1 | head -20 || echo KEYTOOL-FAILED
-      - name: 建置 release APK
-        working-directory: cmfa
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew app:assembleAlphaRelease
-      - name: 改名 APK（每次不同名+自動版本號）
-        run: |
-          APK=$(find cmfa/app/build/outputs -name '*arm64*.apk' | head -1); [ -z "$APK" ] && APK=$(find cmfa/app/build/outputs -name '*.apk' | head -1)
-          NAME="cuddly-umbrella-1.0.${{ github.run_number }}-release-$(date +%Y%m%d-%H%M).apk"
-          cp "$APK" "$NAME"
-          echo "APK_NAME=$NAME" >> $GITHUB_ENV
-      - uses: actions/upload-artifact@v4
+          echo "Found APK: $APK"
+          cp "$APK" "$NEW_NAME"
+          echo "APK_NAME=$NEW_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APK_NAME }}
           path: ${{ env.APK_NAME }}
