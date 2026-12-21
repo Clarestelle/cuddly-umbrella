@@ -17,7 +17,7 @@ type SourceList struct {
 }
 
 // DefaultSourceListURL 本 repo 的源清單（jsDelivr CDN）
-const DefaultSourceListURL = "https://cdn.jsdelivr.net/gh/sumengjin/cuddly-umbrella@main/sources/sources.json"
+const DefaultSourceListURL = "https://cdn.jsdelivr.net/gh/Clarestelle/cuddly-umbrella@main/sources/sources.json"
 
 // FetchSourceList 拉取遠端源清單，失敗回退內建關鍵字
 func (c *Crawler) FetchSourceList(ctx context.Context, url string) *SourceList {
@@ -32,7 +32,7 @@ func (c *Crawler) FetchSourceList(ctx context.Context, url string) *SourceList {
 			return &sl
 		}
 	}
-	return &SourceList{Version: 0, Keywords: Keywords, TelegramChannels: []string{"v2rayfree"}}
+	return &SourceList{Version: 0, Keywords: Keywords, TelegramChannels: []string{"v2rayfree"}, Subscriptions: []string{"https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt"}}
 }
 
 var tgChannelRe = regexp.MustCompile(`t\.me/(?:s/)?([A-Za-z0-9_]{5,32})`)
