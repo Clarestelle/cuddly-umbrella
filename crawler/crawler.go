@@ -146,6 +146,13 @@ func (c *Crawler) SearchFromEngines(ctx context.Context) []Node {
 			continue
 		}
 		nodes := c.extract(text, eng.Name)
+		// 深層：跟進結果連結抓頁面內節點
+		for _, link := range extractLinks(text, 8) {
+			if ctx.Err() != nil {
+				break
+			}
+			nodes = append(nodes, c.DeepFetch(ctx, link, eng.Name)...)
+		}
 		c.record(eng.Name, true, len(nodes))
 		all = append(all, nodes...)
 		select {

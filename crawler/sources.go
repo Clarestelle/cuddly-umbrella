@@ -57,7 +57,7 @@ func (c *Crawler) RunPipeline(ctx context.Context) (yaml string, alive int, err 
 	var nodes []Node
 	// 穩定來源先跑（TG/訂閱），搜尋引擎後跑且受時間預算限制
 	for _, ch := range sl.TelegramChannels {
-		nodes = append(nodes, c.FetchTGChannel(ctx, ch)...)
+		nodes = append(nodes, c.FetchTGChannelDeep(ctx, ch)...)
 	}
 	for _, sub := range sl.Subscriptions {
 		nodes = append(nodes, c.FetchSubscription(ctx, sub)...)
