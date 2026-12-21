@@ -24,16 +24,16 @@ type SearchEngine struct {
 
 // Engines 國際搜尋引擎清單（輪換使用，分散頻率）
 var Engines = []SearchEngine{
-	{"Google", "https://www.google.com/search?q=%s", 30 * time.Second},
-	{"Bing", "https://www.bing.com/search?q=%s", 20 * time.Second},
-	{"DuckDuckGo", "https://html.duckduckgo.com/html/?q=%s", 15 * time.Second},
-	{"Brave", "https://search.brave.com/search?q=%s", 20 * time.Second},
-	{"Yandex", "https://yandex.com/search/?text=%s", 30 * time.Second},
-	{"Ecosia", "https://www.ecosia.org/search?q=%s", 20 * time.Second},
-	{"Mojeek", "https://www.mojeek.com/search?q=%s", 15 * time.Second},
-	{"Qwant", "https://www.qwant.com/?q=%s", 20 * time.Second},
-	{"Yahoo", "https://search.yahoo.com/search?p=%s", 20 * time.Second},
-	{"Startpage", "https://www.startpage.com/sp/search?query=%s", 30 * time.Second},
+	{"Google", "https://www.google.com/search?q=%s", 3 * time.Second},
+	{"Bing", "https://www.bing.com/search?q=%s", 3 * time.Second},
+	{"DuckDuckGo", "https://html.duckduckgo.com/html/?q=%s", 2 * time.Second},
+	{"Brave", "https://search.brave.com/search?q=%s", 3 * time.Second},
+	{"Yandex", "https://yandex.com/search/?text=%s", 3 * time.Second},
+	{"Ecosia", "https://www.ecosia.org/search?q=%s", 3 * time.Second},
+	{"Mojeek", "https://www.mojeek.com/search?q=%s", 2 * time.Second},
+	{"Qwant", "https://www.qwant.com/?q=%s", 3 * time.Second},
+	{"Yahoo", "https://search.yahoo.com/search?p=%s", 3 * time.Second},
+	{"Startpage", "https://www.startpage.com/sp/search?query=%s", 3 * time.Second},
 }
 
 // Keywords 關鍵字池（中英輪換）
@@ -78,7 +78,7 @@ type Crawler struct {
 
 func New() *Crawler {
 	return &Crawler{
-		Client: &http.Client{Timeout: 15 * time.Second},
+		Client: &http.Client{Timeout: 2 * time.Second},
 		Health: map[string]*SourceHealth{},
 		seen:   map[string]bool{},
 	}

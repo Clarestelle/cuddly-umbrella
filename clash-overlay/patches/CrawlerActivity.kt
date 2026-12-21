@@ -8,13 +8,15 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.github.kr328.clash.core.bridge.Bridge
+import com.github.kr328.clash.service.model.Profile
+import com.github.kr328.clash.util.withProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 自動抓取節點畫面：搜尋引擎 + TG 頻道抓取 → 測速 → 生成 Profile
+ * 自動抓取節點畫面：搜尋引擎 + TG 頻道抓取 → 測速 → 建立並啟用 Clash Profile
  */
 class CrawlerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,19 +34,31 @@ class CrawlerActivity : AppCompatActivity() {
         button.setOnClickListener {
             button.isEnabled = false
             progress.visibility = ProgressBar.VISIBLE
-            status.text = "抓取中…搜尋引擎輪換 + TG 頻道 + 測速，約 1-3 分鐘"
+            status.text = "抓取中…TG 頻道 + 搜尋引擎輪換 + 測速，約 1-2 分鐘"
             lifecycleScope.launch {
-                val yaml = withContext(Dispatchers.IO) {
-                    Bridge.nativeCrawlNodes(180)
-                }
-                progress.visibility = ProgressBar.GONE
-                button.isEnabled = true
-                if (yaml.isEmpty()) {
-                    status.text = "這次沒抓到可用節點，稍後再試 🌸"
-                } else {
-                    val file = File(filesDir, "crawled-profile.yaml")
-                    file.writeText(yaml)
-                    status.text = "抓取完成 ✅ 已存為 Profile：${file.name}"
+                try {
+                    val yaml = withContext(Dispatchers.IO) {
+                        Bridge.nativeCrawlNodes(120)
+                    }
+                    if (yaml.isEmpty()) {
+                        status.text = "這次沒抓到可用節點，稍後再試 🌸"
+                    } else {
+                        // 註冊成 Clash Profile 並啟用
+                        withProfile {
+                            val uuid = create(Profile.Type.File, "自動抓取節點")
+                            val config = File(filesDir, "pending/$uuid/config.yaml")
+                            config.parentFile?.mkdirs()
+                            config.writeText(yaml)
+                            commit(uuid)
+                            queryByUUID(uuid)?.let { setActive(it) }
+                        }
+                        status.text = "抓取完成 ✅ 已建立並啟用 Profile「自動抓取節點」"
+                    }
+                } catch (e: Exception) {
+                    status.text = "出錯了：${e.message}"
+                } finally {
+                    progress.visibility = ProgressBar.GONE
+                    button.isEnabled = true
                 }
             }
         }
