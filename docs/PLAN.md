@@ -35,3 +35,8 @@
 - Telegram 頻道：公開頻道網頁預覽（t.me/s/<channel>）抓取節點訊息
   - 頻道清單遠端更新，新頻道從搜尋引擎結果自動發現補充
 - 兩者互補：搜尋引擎負責發現新源，TG 頻道負責穩定產出
+
+## 搜尋引擎清單（國際，2026-12-20 她指定多來幾個）
+Google、Bing、DuckDuckGo、Brave Search、Yandex、Ecosia、Mojeek、Qwant、Yahoo Search、Startpage
+- 輪換使用、分散頻率，避免單一引擎反爬封鎖
+- 每個引擎獨立節流與失敗退避，健康度評分同源機制
