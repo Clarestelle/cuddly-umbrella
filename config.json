@@ -9,6 +9,33 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
+    },
+    {
+      "key": "tdm",
+      "name": "澳門 TDM（粵語）",
+      "type": 3,
+      "api": "spiders/tdm_spider.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "pts",
+      "name": "台灣公視 PTS",
+      "type": 3,
+      "api": "spiders/pts_spider.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "archive",
+      "name": "粵語長片檔案館",
+      "type": 3,
+      "api": "spiders/archive_spider.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     }
   ],
   "lives": [
