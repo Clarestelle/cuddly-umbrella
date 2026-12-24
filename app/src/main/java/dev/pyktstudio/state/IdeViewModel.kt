@@ -62,7 +62,7 @@ class IdeViewModel(private var rootDir: File) {
     }
 
     fun createProject(name: String) {
-        val clean = name.trim().replace(Regex("[^A-Za-z0-9_\-\u4e00-\u9fff]"), "_")
+        val clean = name.trim().replace(Regex("[^A-Za-z0-9_\\-\\u4e00-\\u9fff]"), "_")
         if (clean.isBlank()) return
         switchProject(File(rootDir.parentFile ?: rootDir, clean))
     }
