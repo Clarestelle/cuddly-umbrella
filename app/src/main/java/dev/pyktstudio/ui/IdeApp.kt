@@ -55,7 +55,10 @@ fun IdeApp(viewModel: IdeViewModel) {
                                 onRun = { viewModel.runActiveFile() },
                                 onStop = { viewModel.stopProcess() },
                                 onSave = { viewModel.saveActiveFile() },
-                                onToggleTheme = { viewModel.toggleTheme() }
+                                onToggleTheme = { viewModel.toggleTheme() },
+                                projects = viewModel.listProjects(),
+                                onSwitchProject = viewModel::switchProject,
+                                onCreateProject = viewModel::createProject
                             )
 
                             Row(modifier = Modifier.weight(1f).fillMaxWidth()) {

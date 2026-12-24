@@ -12,7 +12,7 @@ import java.io.InputStreamReader
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-class IdeViewModel(private val rootDir: File) {
+class IdeViewModel(private var rootDir: File) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
 
@@ -46,6 +46,25 @@ class IdeViewModel(private val rootDir: File) {
                 """.trimIndent() + "\n"
             )
         }
+    }
+
+    fun listProjects(): List<File> =
+        rootDir.parentFile?.listFiles()?.filter { it.isDirectory }?.sortedBy { it.name } ?: listOf(rootDir)
+
+    fun switchProject(dir: File) {
+        if (dir.absolutePath == rootDir.absolutePath) return
+        stopProcess()
+        rootDir = dir.apply { mkdirs() }
+        _state.update { it.copy(rootDir = rootDir, tabs = emptyList(), activeFile = null, expandedDirs = emptySet()) }
+        ensureSampleFile(); refreshFileTree()
+        val initialFile = File(rootDir, "main.py")
+        if (initialFile.exists()) openFile(initialFile)
+    }
+
+    fun createProject(name: String) {
+        val clean = name.trim().replace(Regex("[^A-Za-z0-9_\-\u4e00-\u9fff]"), "_")
+        if (clean.isBlank()) return
+        switchProject(File(rootDir.parentFile ?: rootDir, clean))
     }
 
     fun refreshFileTree() {

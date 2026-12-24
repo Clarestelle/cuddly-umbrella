@@ -11,7 +11,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +27,10 @@ fun TopToolbar(
     onRun: () -> Unit,
     onStop: () -> Unit,
     onSave: () -> Unit,
-    onToggleTheme: () -> Unit
+    onToggleTheme: () -> Unit,
+    projects: List<java.io.File> = emptyList(),
+    onSwitchProject: (java.io.File) -> Unit = {},
+    onCreateProject: (String) -> Unit = {}
 ) {
     val colors = LocalIdeColors.current
 
@@ -49,6 +53,35 @@ fun TopToolbar(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
             )
+            var projectMenu by remember { mutableStateOf(false) }
+            var newProjectDialog by remember { mutableStateOf(false) }
+            Box {
+                Text(
+                    text = "📁 " + state.rootDir.name + " ▾",
+                    color = colors.textPrimary, fontSize = 13.sp,
+                    modifier = Modifier.clickable { projectMenu = true }
+                )
+                DropdownMenu(expanded = projectMenu, onDismissRequest = { projectMenu = false }) {
+                    projects.forEach { proj ->
+                        DropdownMenuItem(
+                            text = { Text((if (proj.absolutePath == state.rootDir.absolutePath) "✓ " else "") + proj.name) },
+                            onClick = { projectMenu = false; onSwitchProject(proj) }
+                        )
+                    }
+                    DropdownMenuItem(text = { Text("＋ 新增專案") },
+                        onClick = { projectMenu = false; newProjectDialog = true })
+                }
+            }
+            if (newProjectDialog) {
+                var name by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { newProjectDialog = false },
+                    title = { Text("新增專案") },
+                    text = { OutlinedTextField(name, { name = it }, label = { Text("專案名稱") }) },
+                    confirmButton = { TextButton(onClick = { newProjectDialog = false; onCreateProject(name) }) { Text("建立") } },
+                    dismissButton = { TextButton(onClick = { newProjectDialog = false }) { Text("取消") } }
+                )
+            }
             Text(
                 text = state.activeTab?.title ?: "未選取檔案",
                 color = colors.textSecondary,
