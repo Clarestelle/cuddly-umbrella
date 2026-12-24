@@ -1,10 +1,4 @@
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-        google()
-        mavenCentral()
-    }
-}
-
+pluginManagement { repositories { gradlePluginPortal(); google(); mavenCentral() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "PyKtStudio"
+include(":app")
